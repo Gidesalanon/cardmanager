@@ -54,6 +54,13 @@ class ImportVerification
                 $raisons[] = 'date de naissance manquante';
             } elseif (! self::dateValide($date)) {
                 $raisons[] = 'date de naissance illisible (« ' . mb_substr((string) $date, 0, 30) . ' »)';
+            } else {
+                $d = Carbon::parse($date);
+                if ($d->isFuture()) {
+                    $raisons[] = 'date de naissance dans le futur (« ' . mb_substr((string) $date, 0, 30) . ' »)';
+                } elseif ($d->year < 1900) {
+                    $raisons[] = 'date de naissance antérieure à 1900 (« ' . mb_substr((string) $date, 0, 30) . ' »)';
+                }
             }
 
             foreach (self::CHAMPS_TEXTE as $cle => [$libelle, $max]) {

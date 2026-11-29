@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <h1 class="greeting">
-        Bienvenue, {{ auth()->user()->role ?? 'Admin' }}
+        Bienvenue, {{ auth()->user()->name ?? 'Admin' }}
     </h1>
     <p class="greeting-sub">
         Vue analytique globale de la plateforme

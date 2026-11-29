@@ -516,7 +516,7 @@ class AdminStudentController extends Controller
         'nom'                 => 'required|string|max:255',
         'prenom'              => 'required|string|max:255',
         'sexe'                => 'required|in:M,F',
-        'date_naissance'      => 'required|date',
+        'date_naissance'      => 'required|date|after_or_equal:1900-01-01|before_or_equal:today',
         'lieu_naissance'      => 'required|string|max:255',
         'telephone_tuteur'    => 'required|string|max:20',
         'photo'               => 'required|image|max:2048',
@@ -568,7 +568,7 @@ public function update(Request $request, Eleve $eleve)
         'nom'                 => 'required|string|max:255',
         'prenom'              => 'required|string|max:255',
         'sexe'                => 'required|in:M,F',
-        'date_naissance'      => 'nullable|date',
+        'date_naissance'      => 'nullable|date|after_or_equal:1900-01-01|before_or_equal:today',
         'lieu_naissance'      => 'nullable|string|max:255',
         'telephone_tuteur'    => 'required|string|max:20',
         'photo'               => 'nullable|image|max:2048',
@@ -681,7 +681,7 @@ public function update(Request $request, Eleve $eleve)
         }
 
         return response()
-            ->download($imagePath, 'carte_' . Str::slug((string) $eleve->matricule_edumaster) . '.png')
+            ->download($imagePath, $this->nomFichierCarte($eleve, 'png'))
             ->deleteFileAfterSend(true);
     }
 
@@ -694,8 +694,18 @@ public function update(Request $request, Eleve $eleve)
     $pdf = Pdf::loadView('admin.eleves.card.cards', compact('eleve', 'activeYear'))
         ->setPaper([0, 0, 242.64, 153.07], 'portrait');
 
-    return $pdf->download('carte_' . $eleve->matricule_edumaster . '.pdf');
+    return $pdf->download($this->nomFichierCarte($eleve, 'pdf'));
 }
+
+    /** Nom du fichier d'une carte : le matricule s'il existe, sinon nom-prénoms et numéro (jamais « carte_.pdf »). */
+    private function nomFichierCarte(Eleve $eleve, string $extension): string
+    {
+        $base = filled($eleve->matricule_edumaster)
+            ? ($extension === 'png' ? Str::slug((string) $eleve->matricule_edumaster) : $eleve->matricule_edumaster)
+            : Str::slug(trim($eleve->nom . ' ' . $eleve->prenom)) . '-' . $eleve->id;
+
+        return 'carte_' . $base . '.' . $extension;
+    }
 
 public function exportEcoleCardsPdf(Request $request)
 {

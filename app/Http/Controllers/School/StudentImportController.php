@@ -27,8 +27,14 @@ class StudentImportController extends Controller
 {
     public function create()
     {
+        $activeYear = SchoolYear::active()->first();
+        if (! $activeYear) {
+            return redirect()->route('school.dashboard')
+                ->with('error', "Aucune année scolaire n'est active pour le moment : l'import est indisponible. Contactez l'administrateur.");
+        }
+
         return view('school.eleves.import.create', [
-            'activeYear' => SchoolYear::active()->firstOrFail(),
+            'activeYear' => $activeYear,
             'classes'    => Classe::select('id', 'nom')->orderBy('nom')->get()->unique('nom')->values(),
         ]);
     }
