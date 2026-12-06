@@ -81,6 +81,7 @@ $premierDirecteur = $premiereEcole->directeur;
 
 // Numéro de table — 9pt fixe, letter-spacing adaptatif pour tenir dans la case
 $numTable = $eleve->numero_table ?? '';
+$afficheNumTable = $eleve->classe ? $eleve->classe->afficheNumeroTable() : false;
 $lenNum   = mb_strlen($numTable);
 if      ($lenNum === 0)  { $fontNumTable = '9pt'; $lsNum = '0px'; }
 elseif  ($lenNum <= 4)   { $fontNumTable = '9pt'; $lsNum = '0.5px'; }
@@ -109,6 +110,7 @@ else                     { $fontNumTable = '9pt'; $lsNum = '-0.8px'; }
     </div>
 
     {{-- Case Numéro de table --}}
+    @if($afficheNumTable)
     <div style="position:absolute; top:7mm; right:2mm; width:24mm;">
         <div style="border:0.4mm solid #000; width:24mm; height:4mm;
                     padding:0; margin:0;
@@ -131,6 +133,7 @@ else                     { $fontNumTable = '9pt'; $lsNum = '-0.8px'; }
             Numéro de table
         </div>
     </div>
+    @endif
 
     {{-- Titre carte --}}
     <div style="position:absolute; top:12.5mm; width:100%; text-align:center;

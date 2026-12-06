@@ -33,6 +33,37 @@ class Classe extends Model
     }
 
     /**
+     * Le numéro de table n'est imprimé sur la carte que pour les classes d'examen :
+     * CM2 (CEP), 3e (BEPC, quelle que soit la ligne de série), 1ère (toutes séries
+     * SAUF A, B, C, D) et Terminale (toutes séries). Autre classe : jamais.
+     * N'agit que sur l'affichage de la carte (ni stockage, ni import).
+     */
+    public function afficheNumeroTable(): bool
+    {
+        $nom = mb_strtolower(trim((string) $this->nom));
+
+        if ($nom === 'cm2') {
+            return true;
+        }
+
+        if (in_array($nom, ['3e', '3eme', '3ème'], true)) {
+            return true;
+        }
+
+        if (in_array($nom, ['tle', 'terminale'], true)) {
+            return true;
+        }
+
+        if (in_array($nom, ['1ère', '1ere', '1re'], true)) {
+            $serie = mb_strtoupper(trim((string) optional($this->serie)->nom));
+
+            return !in_array($serie, ['A', 'B', 'C', 'D'], true);
+        }
+
+        return false;
+    }
+
+    /**
      * Retrouve la classe exacte (niveau + série) à partir de l'id choisi dans la liste
      * et du nom de série éventuel. Sans série, l'id reçu est conservé.
      */
