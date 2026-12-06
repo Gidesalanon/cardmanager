@@ -27,7 +27,7 @@ class AdminStudentController extends Controller
         // Supprimer doublons visuels (6ème 6ème 6ème)
         $classes = $allClasses
             ->groupBy(function ($classe) {
-                if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+                if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
                     return $classe->nom;
                 }
                 return preg_replace('/\s+.*/', '', $classe->nom);
@@ -96,7 +96,7 @@ class AdminStudentController extends Controller
     {
         $nom = (string) $nom;
 
-        return preg_match('/(2nde|1ère|Tle)/i', $nom) ? $nom : preg_replace('/\s+.*/', '', $nom);
+        return preg_match('/(2nde|1ère|Tle|Maternelle)/i', $nom) ? $nom : preg_replace('/\s+.*/', '', $nom);
     }
 
     /** Identifiants de toutes les lignes de classe d'un même niveau (toutes séries). */
@@ -495,7 +495,7 @@ class AdminStudentController extends Controller
         // sinon le menu afficherait 9 fois "6e". Même règle que la liste, la modification et le menu côté école.
         $classes = Classe::orderBy('nom')->get()
             ->groupBy(function ($classe) {
-                if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+                if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
                     return $classe->nom;
                 }
                 return preg_replace('/\s+.*/', '', $classe->nom);
@@ -603,7 +603,7 @@ public function update(Request $request, Eleve $eleve)
         // sinon le menu afficherait 9 fois "6e". Même règle que le menu côté école.
         $classes = Classe::orderBy('nom')->get()
             ->groupBy(function ($classe) {
-                if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+                if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
                     return $classe->nom;
                 }
                 return preg_replace('/\s+.*/', '', $classe->nom);

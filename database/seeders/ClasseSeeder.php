@@ -16,7 +16,7 @@ class ClasseSeeder extends Seeder
             $classes = [];
 
             if ($section->nom === 'maternelle') {
-                $classes = ['PS', 'GS'];
+                $classes = ['Maternelle 1', 'Maternelle 2'];
             }
 
             if ($section->nom === 'primaire') {

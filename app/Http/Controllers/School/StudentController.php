@@ -42,7 +42,7 @@ class StudentController extends Controller
 
     //     $classes = $allClasses
     //         ->groupBy(function ($classe) {
-    //             if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+    //             if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
     //                 return $classe->nom;
     //             }
     //             return preg_replace('/\s+.*/', '', $classe->nom);
@@ -88,7 +88,7 @@ class StudentController extends Controller
 
         $classes = $allClasses
             ->groupBy(function ($classe) {
-                if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+                if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
                     return $classe->nom;
                 }
                 return preg_replace('/\s+.*/', '', $classe->nom);
@@ -111,7 +111,7 @@ class StudentController extends Controller
         $classes = $allClasses
             ->groupBy(function ($classe) {
 
-                if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+                if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
                     return $classe->nom;
                 }
 
@@ -234,7 +234,7 @@ public function update(Request $request, Eleve $eleve)
         // comme dans create() : sinon le menu afficherait 9 fois "6e" sans distinction).
         $classes = Classe::orderBy('nom')->get()
             ->groupBy(function ($classe) {
-                if (preg_match('/(2nde|1ère|Tle)/i', $classe->nom)) {
+                if (preg_match('/(2nde|1ère|Tle|Maternelle)/i', $classe->nom)) {
                     return $classe->nom;
                 }
                 return preg_replace('/\s+.*/', '', $classe->nom);
