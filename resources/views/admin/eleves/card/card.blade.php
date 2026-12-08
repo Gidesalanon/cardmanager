@@ -81,7 +81,7 @@ body{ margin:0; font-family: Arial, sans-serif; }
     </div>
 
     <div class="recto-bottom">
-    N° EducMaster: {{ $eleve->matricule_edumaster }}
+    N° Matricule: {{ $eleve->matricule_edumaster }}
     </div>
 
 </div>

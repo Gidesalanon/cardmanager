@@ -59,7 +59,7 @@
                     <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Signature_of_John_Hancock.svg/1200px-Signature_of_John_Hancock.svg.png" class="sign-r">
                 </div>
 
-                <div class="educmaster-id">N° EducMaster: 2160324009013</div>
+                <div class="educmaster-id">N° Matricule: 2160324009013</div>
                 <div class="benin-stripe"><div class="g"></div><div class="y"></div><div class="r"></div></div>
             </div>
 

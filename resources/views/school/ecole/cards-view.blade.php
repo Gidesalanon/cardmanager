@@ -190,7 +190,7 @@
                         </div>
 
                         <div class="signature-tag">Signature de l'apprenant</div>
-                        <div class="educmaster-tag">N° EducMaster: {{ $student->matricule_edumaster }}</div>
+                        <div class="educmaster-tag">N° Matricule: {{ $student->matricule_edumaster }}</div>
                         <div class="flag-footer">
                             <div class="g"></div><div class="y"></div><div class="r"></div>
                         </div>
@@ -360,7 +360,7 @@
 
         <div class="signature-apprenant">Signature de l'apprenant</div>
 
-        <div class="educmaster-num">N° EducMaster: 2160324009013</div>
+        <div class="educmaster-num">N° Matricule: 2160324009013</div>
 
         <div class="footer-tricolore">
             <div class="green"></div>

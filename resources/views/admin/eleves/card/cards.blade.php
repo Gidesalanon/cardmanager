@@ -203,10 +203,10 @@ else                     { $fontNumTable = '9pt'; $lsNum = '-0.8px'; }
         <img src="{{ $tricolorePath }}" style="width:38mm; height:2mm; display:block;">
     </div>
 
-    {{-- N° EducMaster en bas --}}
+    {{-- N° Matricule en bas --}}
     @if($eleve->matricule_edumaster)
         <div style="position:absolute; bottom:1.5mm; left:3.5mm; font-size:7pt; font-weight:bold;">
-            N° EducMaster: {{ $eleve->matricule_edumaster }}
+            N° Matricule: {{ $eleve->matricule_edumaster }}
         </div>
     @endif
 

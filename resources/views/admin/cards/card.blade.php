@@ -87,7 +87,7 @@ $ministereImage = $isPrimaire
         à {{ $eleve->lieu_naissance }}<br>
         <b>Classe :</b> {{ $eleve->classe->nom }}<br>
         <b>Adresse :</b> {{ $eleve->telephone_tuteur }}<br>
-        <b>N° EducMaster :</b> {{ $eleve->matricule_edumaster }}
+        <b>N° Matricule :</b> {{ $eleve->matricule_edumaster }}
     </div>
 
     <img src="{{ public_path('storage/'.$eleve->qr_code) }}" class="qr">
