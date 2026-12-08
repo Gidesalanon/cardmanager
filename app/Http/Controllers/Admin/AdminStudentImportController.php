@@ -11,14 +11,13 @@ use App\Models\Serie;
 use App\Support\ImportMatricules;
 use App\Support\ImportVerification;
 use Carbon\Carbon;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Support\EleveQr;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -321,8 +320,9 @@ class AdminStudentImportController extends Controller
             ], 422);
         }
 
+        $fichiersCrees = []; // fichiers écrits pendant l'import : supprimés si l'import échoue
         try {
-            DB::transaction(function () use ($studentsNormalized, $request, $ecole, &$successCount, &$errorCount) {
+            DB::transaction(function () use ($studentsNormalized, $request, $ecole, &$successCount, &$errorCount, &$fichiersCrees) {
                 foreach ($studentsNormalized as $index => $s) {
 
                     if (empty($s['nom']) || empty($s['prenom']) || empty($s['date_naissance'])) {
@@ -334,18 +334,11 @@ class AdminStudentImportController extends Controller
                         $data      = base64_decode(substr($s['photo'], strpos($s['photo'], ',') + 1));
                         $photoPath = 'eleves/photos/eleve_' . uniqid() . '.' . strtolower($type[1]);
                         Storage::disk('public')->put($photoPath, $data);
+                        $fichiersCrees[] = $photoPath;
                     }
 
-                    $qrContent  = 'Nom: ' . $s['nom'] . "\nPrenom: " . $s['prenom'] . "\nEducMaster: " . ($s['matricule'] ?? '');
-                    $qrCodePath = 'eleves/qrcodes/' . Str::slug(($s['matricule'] ?: $s['nom'] . '_' . $index)) . '.png';
-                    $qrFullPath = storage_path('app/public/' . $qrCodePath);
-
-                    if (!file_exists(dirname($qrFullPath))) {
-                        mkdir(dirname($qrFullPath), 0755, true);
-                    }
-
-                    $writer = new PngWriter();
-                    $writer->write(new QrCode($qrContent))->saveToFile($qrFullPath);
+                    $qrCodePath = EleveQr::creer(EleveQr::contenu($s['nom'], $s['prenom'], $s['matricule'] ?? null));
+                    $fichiersCrees[] = $qrCodePath;
 
                     $classe   = Classe::find($request->classe_id);
                     $classeId = $classe->id;
@@ -392,6 +385,9 @@ class AdminStudentImportController extends Controller
             ]);
 
         } catch (\Exception $e) {
+            foreach ($fichiersCrees as $fichier) {
+                Storage::disk('public')->delete($fichier);
+            }
             $reference = strtoupper(Str::random(6));
             Log::error("Erreur StoreAll Import Admin [$reference]: " . $e->getMessage());
             return response()->json([

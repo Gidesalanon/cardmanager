@@ -10,8 +10,7 @@ use App\Models\Serie;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
+use App\Support\EleveQr;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -526,17 +525,7 @@ class AdminStudentController extends Controller
     $photoPath = $request->file('photo')->store('eleves/photos', 'public');
 
     // QR Code
-    $qrContent  = 'Nom: ' . $validated['nom'] . "\nPrenom: " . $validated['prenom'] . "\nEducMaster: " . ($validated['matricule_edumaster'] ?? '');
-    $qrSlug     = Str::slug($validated['matricule_edumaster'] ?? $validated['nom'] . '_' . time());
-    $qrCodePath = 'eleves/qrcodes/' . $qrSlug . '.png';
-    $qrFullPath = storage_path('app/public/' . $qrCodePath);
-
-    if (!file_exists(dirname($qrFullPath))) {
-        mkdir(dirname($qrFullPath), 0755, true);
-    }
-
-    $writer = new PngWriter();
-    $writer->write(new QrCode($qrContent))->saveToFile($qrFullPath);
+    $qrCodePath = EleveQr::creer(EleveQr::contenu($validated['nom'], $validated['prenom'], $validated['matricule_edumaster'] ?? null));
 
     Eleve::create([
         'ecole_id'            => $validated['ecole_id'],
@@ -585,7 +574,14 @@ public function update(Request $request, Eleve $eleve)
     $validated['classe_id'] = Classe::resolveId($validated['classe_id'], $validated['serie'] ?? null);
     unset($validated['serie']);
 
-    $eleve->update($validated);
+    DB::transaction(function () use ($eleve, $validated) {
+        $eleve->update($validated);
+
+        // Le QR doit toujours refléter le nom, les prénoms et le matricule actuels
+        if ($eleve->wasChanged(['nom', 'prenom', 'matricule_edumaster'])) {
+            EleveQr::regenerer($eleve);
+        }
+    });
 
     return redirect()
         ->route('admin.students.index')
